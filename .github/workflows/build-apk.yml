@@ -21,16 +21,18 @@ jobs:
           distribution: temurin
           java-version: "21"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools"
-
-      - name: Accept Android SDK licenses
+      - name: Prepare Android SDK licenses
         shell: bash
         run: |
           set +o pipefail
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          echo "Using Android SDK at: $SDK_DIR"
+          SDKMANAGER="$SDK_DIR/cmdline-tools/latest/bin/sdkmanager"
+          if [ -x "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses > /dev/null 2>&1 || true
+          fi
+          mkdir -p "$SDK_DIR/licenses"
+          printf "\n24333f8a63b6825ea9c5514f83c2829b004d1fee\n" >> "$SDK_DIR/licenses/android-sdk-license"
 
       - name: Prepare signing keystore
         shell: bash
@@ -55,6 +57,8 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build Debug APK
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.configuration-cache=false"
         run: ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload TinyKeys APK Artifact
@@ -66,11 +70,13 @@ jobs:
 
       - name: Publish direct APK download on Releases
         continue-on-error: true
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest-apk
-          name: TinyKeys APK Download
-          body: Direct installable APK for TinyKeys. Tap app-debug.apk below to download and install.
-          files: app/build/outputs/apk/debug/app-debug.apk
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view latest-apk > /dev/null 2>&1; then
+            gh release upload latest-apk app/build/outputs/apk/debug/app-debug.apk --clobber
+          else
+            gh release create latest-apk app/build/outputs/apk/debug/app-debug.apk \
+              --title "TinyKeys APK Download" \
+              --notes "Tap app-debug.apk below to download and install TinyKeys on your Android phone."
+          fi
