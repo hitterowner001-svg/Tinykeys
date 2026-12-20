@@ -1,0 +1,221 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Hardened Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidHex(color) {
+      return color is string && color.matches('^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$');
+    }
+
+    function isValidTimestamp(ts) {
+      return ts is timestamp && ts <= request.time;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserConfig(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.activeTemplateId is string &&
+             data.activeTemplateId.size() >= 1 &&
+             data.activeTemplateId.size() <= 128 &&
+             data.activeFontId is string &&
+             data.activeFontId.size() >= 1 &&
+             data.activeFontId.size() <= 40 &&
+             data.keyCornerRadius is int &&
+             data.keyCornerRadius >= 2 &&
+             data.keyCornerRadius <= 20 &&
+             data.showBorders is bool &&
+             data.showNumberRow is bool &&
+             data.hapticsEnabled is bool &&
+             data.soundEnabled is bool &&
+             data.keyHeightScale is int &&
+             data.keyHeightScale >= 85 &&
+             data.keyHeightScale <= 120 &&
+             (!('displayName' in data) || data.displayName == null || (data.displayName is string && data.displayName.size() <= 80)) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidCustomTemplate(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.name is string &&
+             data.name.size() >= 1 &&
+             data.name.size() <= 40 &&
+             data.category is string &&
+             data.category == 'Custom' &&
+             isValidHex(data.bgColorHex) &&
+             isValidHex(data.keyColorHex) &&
+             isValidHex(data.specialKeyColorHex) &&
+             isValidHex(data.textColorHex) &&
+             isValidHex(data.accentColorHex) &&
+             isValidHex(data.borderColorHex) &&
+             data.cornerRadiusDp is int &&
+             data.cornerRadiusDp >= 2 &&
+             data.cornerRadiusDp <= 20 &&
+             data.borderEnabled is bool &&
+             data.fontStyleId is string &&
+             data.fontStyleId.size() >= 1 &&
+             data.fontStyleId.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidFavorite(data, userId, templateId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.templateId is string &&
+             data.templateId == templateId &&
+             isValidId(data.templateId) &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidSnippet(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.text is string &&
+             data.text.size() >= 1 &&
+             data.text.size() <= 500 &&
+             data.fontId is string &&
+             data.fontId.size() >= 1 &&
+             data.fontId.size() <= 40 &&
+             isValidTimestamp(data.createdAt) &&
+             isValidTimestamp(data.updatedAt);
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'activeTemplateId', 'activeFontId',
+                         'keyCornerRadius', 'showBorders', 'showNumberRow',
+                         'hapticsEnabled', 'soundEnabled', 'keyHeightScale',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'activeTemplateId', 'activeFontId',
+                         'keyCornerRadius', 'showBorders', 'showNumberRow',
+                         'hapticsEnabled', 'soundEnabled', 'keyHeightScale',
+                         'displayName', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserConfig(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserConfig(incoming(), userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'activeTemplateId', 'activeFontId', 'keyCornerRadius',
+                         'showBorders', 'showNumberRow', 'hapticsEnabled',
+                         'soundEnabled', 'keyHeightScale', 'displayName',
+                         'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /custom_templates/{templateId} {
+        allow get: if isOwner(userId) && isValidId(templateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(templateId) &&
+                         incoming().keys().hasAll([
+                           'userId', 'name', 'category', 'bgColorHex', 'keyColorHex',
+                           'specialKeyColorHex', 'textColorHex', 'accentColorHex',
+                           'borderColorHex', 'cornerRadiusDp', 'borderEnabled',
+                           'fontStyleId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'userId', 'name', 'category', 'bgColorHex', 'keyColorHex',
+                           'specialKeyColorHex', 'textColorHex', 'accentColorHex',
+                           'borderColorHex', 'cornerRadiusDp', 'borderEnabled',
+                           'fontStyleId', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidCustomTemplate(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(templateId) &&
+                         isValidCustomTemplate(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'name', 'bgColorHex', 'keyColorHex', 'specialKeyColorHex',
+                           'textColorHex', 'accentColorHex', 'borderColorHex',
+                           'cornerRadiusDp', 'borderEnabled', 'fontStyleId', 'updatedAt'
+                         ]);
+
+        allow delete: if isOwner(userId) && isValidId(templateId);
+      }
+
+      match /favorites/{templateId} {
+        allow get: if isOwner(userId) && isValidId(templateId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(templateId) &&
+                         incoming().keys().hasAll(['userId', 'templateId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'templateId', 'createdAt', 'updatedAt']) &&
+                         isValidFavorite(incoming(), userId, templateId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(templateId) &&
+                         isValidFavorite(incoming(), userId, templateId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().templateId == existing().templateId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(templateId);
+      }
+
+      match /saved_snippets/{snippetId} {
+        allow get: if isOwner(userId) && isValidId(snippetId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(snippetId) &&
+                         incoming().keys().hasAll(['userId', 'text', 'fontId', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'text', 'fontId', 'createdAt', 'updatedAt']) &&
+                         isValidSnippet(incoming(), userId);
+
+        allow update: if isOwner(userId) &&
+                         isValidId(snippetId) &&
+                         isValidSnippet(incoming(), userId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['text', 'fontId', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(snippetId);
+      }
+    }
+  }
+}

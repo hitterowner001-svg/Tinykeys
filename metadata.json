@@ -1,0 +1,6 @@
+{
+  "name": "TinyKeys",
+  "description": "A customizable keyboard template and tiny Unicode font app with Gmail sign-in, live preview studio, and a real Android input method.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

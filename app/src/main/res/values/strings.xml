@@ -1,0 +1,58 @@
+<resources>
+    <string name="app_name">TinyKeys</string>
+    <string name="ime_name">TinyKeys Keyboard</string>
+    <string name="ime_subtype_label">English (TinyKeys)</string>
+
+    <!-- Auth -->
+    <string name="auth_headline">Craft every\nkeystroke.</string>
+    <string name="auth_subtitle">Sign in with Gmail to unlock custom keyboard templates, tiny Unicode fonts, and cloud-synced styles.</string>
+    <string name="auth_button_gmail">Continue with Gmail</string>
+    <string name="auth_button_signing_in">Connecting to Gmail…</string>
+    <string name="auth_privacy_note">Google Sign-In only · Zero passwords stored</string>
+
+    <!-- Navigation -->
+    <string name="nav_templates">Templates</string>
+    <string name="nav_fonts">Fonts</string>
+    <string name="nav_create">Studio</string>
+    <string name="nav_keyboard">Keyboard</string>
+
+    <!-- Templates -->
+    <string name="templates_title">Keyboard Studio</string>
+    <string name="templates_subtitle">Tap any template to preview &amp; apply</string>
+    <string name="active_badge">ACTIVE</string>
+    <string name="apply_template">Apply Keyboard</string>
+    <string name="applied_template">Applied!</string>
+    <string name="try_typing_hint">Tap keys below to test this theme…</string>
+    <string name="delete_custom_template">Delete</string>
+
+    <!-- Fonts -->
+    <string name="fonts_title">Tiny Characters</string>
+    <string name="fonts_subtitle">Small Unicode letters &amp; symbols for any app</string>
+    <string name="fonts_input_hint">Type something to transform…</string>
+    <string name="fonts_copy">Copy</string>
+    <string name="fonts_save">Save</string>
+    <string name="fonts_use_on_keyboard">Use on Keyboard</string>
+    <string name="fonts_active_on_keyboard">Active on Keyboard</string>
+    <string name="fonts_symbols_title">Mini Symbols &amp; Kaomoji</string>
+    <string name="fonts_snippets_title">Saved Snippets</string>
+    <string name="fonts_snippets_empty">No saved snippets yet. Style text above and tap Save.</string>
+
+    <!-- Create / Studio -->
+    <string name="create_title">Custom Builder</string>
+    <string name="create_subtitle">Design your own keyboard palette &amp; key shape</string>
+    <string name="create_name_label">Template name</string>
+    <string name="create_save_apply">Save &amp; Apply</string>
+
+    <!-- Keyboard / Setup -->
+    <string name="setup_title">Your Keyboard</string>
+    <string name="setup_subtitle">Activate TinyKeys system-wide &amp; tune feel</string>
+    <string name="setup_step1_title">1. Enable TinyKeys</string>
+    <string name="setup_step1_desc">Turn on TinyKeys in Android Language &amp; Input settings.</string>
+    <string name="setup_step1_btn">Open Settings</string>
+    <string name="setup_step2_title">2. Switch Keyboard</string>
+    <string name="setup_step2_desc">Select TinyKeys as your active input method.</string>
+    <string name="setup_step2_btn">Choose Keyboard</string>
+    <string name="setup_enabled_badge">Enabled</string>
+    <string name="setup_active_badge">Active</string>
+    <string name="sign_out">Sign out</string>
+</resources>

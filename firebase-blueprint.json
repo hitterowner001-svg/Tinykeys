@@ -1,0 +1,241 @@
+{
+  "entities": {
+    "UserKeyboardConfig": {
+      "title": "UserKeyboardConfig",
+      "description": "Stores the signed-in user's active keyboard template, tiny character font style, and tactile preferences.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated Firebase user UID owning this configuration."
+        },
+        "activeTemplateId": {
+          "type": "string",
+          "description": "ID of the currently applied built-in or custom keyboard template."
+        },
+        "activeFontId": {
+          "type": "string",
+          "description": "ID of the currently applied tiny Unicode character font style."
+        },
+        "keyCornerRadius": {
+          "type": "integer",
+          "description": "Keycap corner radius in dp (2 to 20)."
+        },
+        "showBorders": {
+          "type": "boolean",
+          "description": "Whether subtle outlines are rendered around each keycap."
+        },
+        "showNumberRow": {
+          "type": "boolean",
+          "description": "Whether a dedicated 0-9 number row is shown above QWERTY."
+        },
+        "hapticsEnabled": {
+          "type": "boolean",
+          "description": "Whether key presses trigger tactile haptic feedback."
+        },
+        "soundEnabled": {
+          "type": "boolean",
+          "description": "Whether key presses trigger subtle audio clicks."
+        },
+        "keyHeightScale": {
+          "type": "integer",
+          "description": "Key row height percentage scale (85 to 120)."
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Optional Google account display name."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "activeTemplateId",
+        "activeFontId",
+        "keyCornerRadius",
+        "showBorders",
+        "showNumberRow",
+        "hapticsEnabled",
+        "soundEnabled",
+        "keyHeightScale",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomTemplate": {
+      "title": "CustomTemplate",
+      "description": "A user-created keyboard theme template saved to their account.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "name": {
+          "type": "string",
+          "description": "Custom template display name (1 to 40 characters)."
+        },
+        "category": {
+          "type": "string",
+          "description": "Template category tag.",
+          "enum": ["Custom"]
+        },
+        "bgColorHex": {
+          "type": "string",
+          "description": "Keyboard background surface hex color."
+        },
+        "keyColorHex": {
+          "type": "string",
+          "description": "Standard keycap fill hex color."
+        },
+        "specialKeyColorHex": {
+          "type": "string",
+          "description": "Shift/backspace/enter keycap hex color."
+        },
+        "textColorHex": {
+          "type": "string",
+          "description": "Key legend text hex color."
+        },
+        "accentColorHex": {
+          "type": "string",
+          "description": "Enter key and active indicator accent hex color."
+        },
+        "borderColorHex": {
+          "type": "string",
+          "description": "Keycap border stroke hex color."
+        },
+        "cornerRadiusDp": {
+          "type": "integer",
+          "description": "Keycap corner radius in dp (2 to 20)."
+        },
+        "borderEnabled": {
+          "type": "boolean",
+          "description": "Whether keycap borders are drawn."
+        },
+        "fontStyleId": {
+          "type": "string",
+          "description": "Default tiny font style linked to this template."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on every write via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "category",
+        "bgColorHex",
+        "keyColorHex",
+        "specialKeyColorHex",
+        "textColorHex",
+        "accentColorHex",
+        "borderColorHex",
+        "cornerRadiusDp",
+        "borderEnabled",
+        "fontStyleId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FavoriteTemplate": {
+      "title": "FavoriteTemplate",
+      "description": "A bookmarked keyboard template reference for the signed-in user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "templateId": {
+          "type": "string",
+          "description": "ID of the bookmarked keyboard template."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on write via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "templateId",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SavedSnippet": {
+      "title": "SavedSnippet",
+      "description": "A user-saved tiny character text snippet or bio.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID."
+        },
+        "text": {
+          "type": "string",
+          "description": "Styled tiny Unicode snippet text (1 to 500 characters)."
+        },
+        "fontId": {
+          "type": "string",
+          "description": "Tiny Unicode font ID used to generate this snippet."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set on creation via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp updated on write via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "text",
+        "fontId",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserKeyboardConfig" },
+      "description": "User's active keyboard theme, tiny font, and preferences document."
+    },
+    "/users/{userId}/custom_templates/{templateId}": {
+      "schema": { "$ref": "#/entities/CustomTemplate" },
+      "description": "User-authored custom keyboard templates."
+    },
+    "/users/{userId}/favorites/{templateId}": {
+      "schema": { "$ref": "#/entities/FavoriteTemplate" },
+      "description": "User's favorited keyboard template IDs."
+    },
+    "/users/{userId}/saved_snippets/{snippetId}": {
+      "schema": { "$ref": "#/entities/SavedSnippet" },
+      "description": "User's saved tiny-character text snippets."
+    }
+  }
+}
